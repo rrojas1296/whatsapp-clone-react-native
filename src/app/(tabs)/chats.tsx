@@ -1,13 +1,13 @@
 import CameraIcon from "@/src/components/shared/icons/CameraIcon";
 import DotsIcon from "@/src/components/shared/icons/DotsIcon";
 import SearchIcon from "@/src/components/shared/icons/SearchIcon";
+import ChatItem from "@/src/components/shared/molecules/ChatItem";
+import PopOver from "@/src/components/shared/molecules/PopOver";
+import PopOverItem from "@/src/components/shared/molecules/PopOverItem";
 import { COLORS } from "@/src/constants/colors";
 import { chats, chatTypes } from "@/src/data/chats";
-import dayjs from "dayjs";
-import relativeTime from "dayjs/plugin/relativeTime";
 import { useState } from "react";
 import {
-  Image,
   ScrollView,
   StatusBar,
   Text,
@@ -17,16 +17,43 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-dayjs.extend(relativeTime);
+const options = [
+  {
+    text: "New Group",
+    onPress: () => console.log("New Group Pressed"),
+  },
+  {
+    text: "New community",
+    onPress: () => console.log("New community Pressed"),
+  },
+  {
+    text: "Broadcast lists",
+    onPress: () => console.log("Broadcast lists Pressed"),
+  },
+  {
+    text: "Linked devices",
+    onPress: () => console.log("Linked devices Pressed"),
+  },
+  {
+    text: "Starred",
+    onPress: () => console.log("Starred Pressed"),
+  },
+  {
+    text: "Read all",
+    onPress: () => console.log("Read all Pressed"),
+  },
+  {
+    text: "Settings",
+    onPress: () => console.log("Settings Pressed"),
+  },
+];
+
+const popoverWidth = 170;
 
 const ChatsScreen = () => {
   const [types, setTypes] = useState(chatTypes);
   return (
-    <SafeAreaView
-      className="flex-1"
-      style={{ backgroundColor: COLORS.dark.bg1 }}
-      edges={["top"]}
-    >
+    <SafeAreaView style={{ backgroundColor: COLORS.dark.bg1 }} edges={["top"]}>
       <StatusBar barStyle="light-content" />
       <View className="flex-row justify-between items-center p-4">
         <Text style={{ color: COLORS.dark.text1 }} className="text-2xl">
@@ -36,9 +63,22 @@ const ChatsScreen = () => {
           <TouchableOpacity className="h-10 w-10 rounded-full flex items-center justify-center">
             <CameraIcon color={COLORS.dark.text1} size={24} />
           </TouchableOpacity>
-          <TouchableOpacity className="h-10 w-10 rounded-full flex items-center justify-center">
-            <DotsIcon color={COLORS.dark.text1} size={24} />
-          </TouchableOpacity>
+          <PopOver
+            popoverWidth={popoverWidth}
+            pressable={<DotsIcon color={COLORS.dark.text1} size={24} />}
+          >
+            <View
+              style={{
+                backgroundColor: COLORS.dark.bg2,
+                width: popoverWidth,
+              }}
+              className="rounded-xl  overflow-hidden py-2"
+            >
+              {options.map((item, index) => (
+                <PopOverItem key={index} {...item} />
+              ))}
+            </View>
+          </PopOver>
         </View>
       </View>
       <ScrollView contentContainerClassName="gap-4">
@@ -65,7 +105,7 @@ const ChatsScreen = () => {
             return (
               <TouchableOpacity
                 key={item.label}
-                className="rounded-full px-4 h-10 border border-gray-600 items-center justify-center"
+                className="rounded-full px-4 py-1 border border-gray-600 items-center justify-center"
                 onPress={() =>
                   setTypes(
                     types.map((i) => ({
@@ -91,54 +131,16 @@ const ChatsScreen = () => {
           })}
         </ScrollView>
         <View className="px-4 gap-4 flex-1">
-          {chats.map((chat) => {
-            const date = dayjs(chat.date_last_message).fromNow();
-            const messageLength = 40;
-            return (
-              <TouchableOpacity
-                key={chat.id}
-                onLongPress={() => console.log("Long Press")}
-                className="flex-row items-end gap-4"
-              >
-                <View
-                  className="rounded-full"
-                  style={{
-                    borderColor: chat.hasStatus ? COLORS.dark.greenActive : "",
-                    borderWidth: chat.hasStatus ? 2 : 0,
-                    padding: chat.hasStatus ? 2 : 0,
-                  }}
-                >
-                  <Image
-                    source={{ uri: chat.photo_url }}
-                    width={30}
-                    height={30}
-                    className="rounded-full w-14 h-14"
-                  />
-                </View>
-                <View className="flex-1 mb-1">
-                  <View className="flex-row justify-between items-center w-full">
-                    <Text
-                      className="font-semibold text-md"
-                      style={{ color: COLORS.dark.text1 }}
-                    >
-                      {chat.name_user}
-                    </Text>
-                    <Text
-                      className="text-sm"
-                      style={{ color: COLORS.dark.text2 }}
-                    >
-                      {date}
-                    </Text>
-                  </View>
-                  <Text style={{ color: COLORS.dark.text2 }}>
-                    {chat.last_message.length < messageLength
-                      ? chat.last_message
-                      : chat.last_message.slice(0, messageLength) + " ..."}
-                  </Text>
-                </View>
-              </TouchableOpacity>
-            );
-          })}
+          {chats
+            .sort((a, b) => {
+              return (
+                new Date(b.date_last_message).getTime() -
+                new Date(a.date_last_message).getTime()
+              );
+            })
+            .map((chat) => {
+              return <ChatItem key={chat.id} chat={chat} />;
+            })}
         </View>
       </ScrollView>
     </SafeAreaView>

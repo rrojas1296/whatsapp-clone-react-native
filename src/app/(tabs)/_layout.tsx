@@ -5,7 +5,7 @@ import UpdatesIcon from "@/src/components/shared/icons/UpadtesIcon";
 import { COLORS } from "@/src/constants/colors";
 import { Tabs } from "expo-router";
 import React from "react";
-import { Text, View } from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
 
 const Layout = () => {
   return (
@@ -15,11 +15,20 @@ const Layout = () => {
       }}
       screenOptions={{
         headerShown: false,
+        animation: "none",
         tabBarStyle: {
           backgroundColor: COLORS.dark.bg1,
           height: 80,
           borderTopWidth: 0,
         },
+        tabBarButton: ({ children, onPress }) => (
+          <TouchableOpacity
+            onPress={onPress}
+            className="flex items-center justify-center"
+          >
+            {children}
+          </TouchableOpacity>
+        ),
       }}
     >
       <Tabs.Screen

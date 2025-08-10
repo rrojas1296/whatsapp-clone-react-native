@@ -1,4 +1,14 @@
-export const chats = [
+export interface Chat {
+  id: string;
+  name_user: string;
+  last_message: string;
+  date_last_message: string;
+  photo_url: string;
+  status: "unread" | "read";
+  hasStatus: boolean;
+}
+
+export const chats: Chat[] = [
   {
     id: "1a6e0d5e-1c7e-4c0f-b2de-19bff73bde4f",
     name_user: "Ana Martínez",
